@@ -1,0 +1,108 @@
+=======================================================================
+  EVALUASI AKHIR SEMESTER (EAS) - PENGOLAHAN CITRA DIGITAL
+  SMARTWASTE CLASSIFIER: SISTEM KLASIFIKASI CITRA SAMPAH TERINTEGRASI
+  Kelompok: Surya Maulana Akhmad (240411100160)
+            Reno Syaelendra      (240411100020)
+=======================================================================
+
+[1. DATASET PROYEK AKHIR]
+  Direktori    : /MATLAB Drive/smartwaste_dataset/dataset_original
+  Total Citra  : 200 citra (5 kelas)
+     <strong>Label</strong>     <strong>Count</strong>
+    <strong>_______</strong>    <strong>_____</strong>
+
+    kaca        40  
+    kertas      40  
+    logam       40  
+    organik     40  
+    plastik     40  
+
+
+[2. EKSEKUSI PIPELINE END-TO-END PADA 200 CITRA]
+  Progres ekstraksi pipeline:  40 / 200 citra (27.5 detik)
+  Progres ekstraksi pipeline:  80 / 200 citra (54.4 detik)
+  Progres ekstraksi pipeline: 120 / 200 citra (83.3 detik)
+  Progres ekstraksi pipeline: 160 / 200 citra (112.6 detik)
+  Progres ekstraksi pipeline: 200 / 200 citra (139.3 detik)
+
+[2b. VERIFIKASI RESTORASI NOISE CAMPURAN (MODUL 2)]
+  kaca     | Noisy: PSNR=19.89 dB, SSIM=0.1639 -> Restored: PSNR=35.62 dB, SSIM=0.8853
+  kertas   | Noisy: PSNR=20.08 dB, SSIM=0.2390 -> Restored: PSNR=30.35 dB, SSIM=0.8219
+  logam    | Noisy: PSNR=19.80 dB, SSIM=0.2366 -> Restored: PSNR=32.35 dB, SSIM=0.8609
+  organik  | Noisy: PSNR=20.47 dB, SSIM=0.5628 -> Restored: PSNR=22.80 dB, SSIM=0.5012
+  plastik  | Noisy: PSNR=20.02 dB, SSIM=0.1718 -> Restored: PSNR=35.76 dB, SSIM=0.8837
+
+[RINGKASAN KUANTITATIF TAHAP 1 & TAHAP 2 (200 CITRA)]
+  Tahap 1 (Enhancement) : Entropy 6.8810 -> 7.4168 | Std 47.51 -> 54.69 | Gradient 45.77 -> 79.36
+  Tahap 2 (Segmentasi)  : Area=23.40% | DeltaE=32.25 | EdgeAlign=77.21% | Comp Otsu=95.5 -> Clean=1.1
+
+[3. PEMBAGIAN DATASET STRATIFIED]
+  Training Set (70%) : 140 citra (28/kelas)
+  Testing Set  (30%) : 60 citra (12/kelas)
+  Sampel Uji Khusus  : 15 citra (3/kelas, tidak masuk training)
+
+[4. STUDI ABLASI: KONTRIBUSI ENHANCEMENT & SETIAP DOMAIN FITUR (SVM RBF)]
+  Kode            | Pipeline         | Fitur              | Train% | Test%  | 5-Fold CV% | Macro-F1
+  Orig_Color      | Original (Otsu)  | Color (21)         |  96.4% |  65.0% |  52.5% +/- 6.4 |  64.8%
+  Orig_Texture    | Original (Otsu)  | Texture GLCM (24)  |  94.3% |  53.3% |  57.5% +/- 6.6 |  50.6%
+  Orig_Region     | Original (Otsu)  | Region Morph (12)  |  92.9% |  46.7% |  38.5% +/- 6.8 |  46.8%
+  Orig_Fusion     | Original (Otsu)  | Fusion All (57)    |  98.6% |  75.0% |  69.5% +/- 3.7 |  74.6%
+  Hyb_Color       | Hybrid (M1-M4)   | Color ROI (21)     |  96.4% |  48.3% |  54.0% +/- 6.8 |  48.2%
+  Hyb_Texture     | Hybrid (M1-M4)   | Texture GLCM (24)  |  90.0% |  55.0% |  49.5% +/- 5.1 |  54.7%
+  Hyb_Region      | Hybrid (M1-M4)   | Region Morph (12)  |  57.1% |  31.7% |  36.5% +/- 9.5 |  29.3%
+  Hyb_Fusion      | Hybrid (M1-M4)   | Fusion ROI (57)    |  98.6% |  66.7% |  60.5% +/- 7.8 |  66.0%
+
+[5. PELATIHAN & EVALUASI 3 CLASSIFIER PADA PIPELINE HYBRID TERINTEGRASI]
+
+--- Multiclass SVM (ECOC RBF) ---
+  Train Acc : 98.57% (Resub Error:  1.43%)
+  Test  Acc : 66.67% (Gen   Error: 33.33%) | Gap: +31.90%
+  5-Fold CV : 60.50% +/- 7.79% | Uji-15 Acc: 60.00%
+  Macro     : Prec=65.71% | Rec=66.67% | Spec=91.67% | F1=66.00% | AUC=0.8774
+  Cost-Sens : Total Cost = 54 (Rata-rata Cost/Sampel = 0.900) | vs Original Acc=76.67%, Cost=28
+  Confusion Matrix (Baris=Actual, Kolom=Predicted):
+               <strong>kaca</strong>    <strong>kertas</strong>    <strong>logam</strong>    <strong>organik</strong>    <strong>plastik</strong>
+               <strong>____</strong>    <strong>______</strong>    <strong>_____</strong>    <strong>_______</strong>    <strong>_______</strong>
+
+    <strong>kaca   </strong>     8        2         0         1          1   
+    <strong>kertas </strong>     4        5         1         0          2   
+    <strong>logam  </strong>     0        1        10         0          1   
+    <strong>organik</strong>     0        0         1        11          0   
+    <strong>plastik</strong>     1        3         1         1          6   
+
+
+--- K-Nearest Neighbor (k-NN, k=5) ---
+  Train Acc : 100.00% (Resub Error:  0.00%)
+  Test  Acc : 50.00% (Gen   Error: 50.00%) | Gap: +50.00%
+  5-Fold CV : 57.50% +/- 6.12% | Uji-15 Acc: 40.00%
+  Macro     : Prec=52.57% | Rec=50.00% | Spec=87.50% | F1=48.02% | AUC=0.8293
+  Cost-Sens : Total Cost = 93 (Rata-rata Cost/Sampel = 1.550) | vs Original Acc=78.33%, Cost=31
+  Confusion Matrix (Baris=Actual, Kolom=Predicted):
+               <strong>kaca</strong>    <strong>kertas</strong>    <strong>logam</strong>    <strong>organik</strong>    <strong>plastik</strong>
+               <strong>____</strong>    <strong>______</strong>    <strong>_____</strong>    <strong>_______</strong>    <strong>_______</strong>
+
+    <strong>kaca   </strong>     7        2         0         1          2   
+    <strong>kertas </strong>     5        4         1         1          1   
+    <strong>logam  </strong>     0        5         4         2          1   
+    <strong>organik</strong>     0        0         0        12          0   
+    <strong>plastik</strong>     3        4         0         2          3   
+
+
+--- Neural Network (MLP) ---
+  Train Acc : 58.57% (Resub Error: 41.43%)
+  Test  Acc : 46.67% (Gen   Error: 53.33%) | Gap: +11.90%
+  5-Fold CV : 51.00% +/- 2.24% | Uji-15 Acc: 46.67%
+  Macro     : Prec=54.11% | Rec=46.67% | Spec=86.67% | F1=39.28% | AUC=0.7931
+  Cost-Sens : Total Cost = 107 (Rata-rata Cost/Sampel = 1.783) | vs Original Acc=63.33%, Cost=48
+  Confusion Matrix (Baris=Actual, Kolom=Predicted):
+               <strong>kaca</strong>    <strong>kertas</strong>    <strong>logam</strong>    <strong>organik</strong>    <strong>plastik</strong>
+               <strong>____</strong>    <strong>______</strong>    <strong>_____</strong>    <strong>_______</strong>    <strong>_______</strong>
+
+    <strong>kaca   </strong>     1        3         1         1          6   
+    <strong>kertas </strong>     0        7         1         3          1   
+    <strong>logam  </strong>     0        5         1         3          3   
+    <strong>organik</strong>     0        0         0        12          0   
+    <strong>plastik</strong>     0        3         0         2          7   
+
+
+=== MODEL TERBAIK PROYEK AKHIR: Multiclass SVM (ECOC RBF) (Test Acc=66.67%, Macro-F1=66.00%, AUC=0.8774, Cost=54) ===

@@ -1,0 +1,12 @@
+# MATLAB & Python temporary files
+*.asv
+*.m~
+*.autosave
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+~$*.docx
+*.tmp
+eas_scripts.zip
+eas_exports.zip
